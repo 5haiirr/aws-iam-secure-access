@@ -1,0 +1,19 @@
+digraph AWS {
+ graph [rankdir=LR, bgcolor="#ffffff", pad="0.3", nodesep="0.45", ranksep="0.8", fontname="DejaVu Sans", label="AWS Secure Access | Stockholm (eu-north-1)\nIdentity-based permissions and workload access", labelloc="t", fontsize=21];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#536579", fillcolor="#f3f6fa", margin="0.16,0.1"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#536579", arrowsize=0.7];
+ subgraph cluster_iam { label="IAM (global)"; color="#c8d3e0"; style="rounded";
+  dev [label="kh-developer\nIAM user"]; ana [label="kh-analyst\nIAM user"];
+  dg [label="KH-Developers\nReports read + write",fillcolor="#e5f1ff"]; ag [label="KH-Analysts\nReports read only",fillcolor="#e5f1ff"];
+  role [label="KH-EC2-Reports-Role\nReports read only",fillcolor="#e5f1ff"];
+  deny [label="KH-Deny-Payroll\nExplicit deny",fillcolor="#fde8e7",color="#b53a38"];
+  dev -> dg [label="member"]; ana -> ag [label="member"];
+  dg -> deny [style=dashed,arrowhead=none,color="#b53a38"]; ag -> deny [style=dashed,arrowhead=none,color="#b53a38"]; role -> deny [style=dashed,arrowhead=none,color="#b53a38"];
+ }
+ ec2 [label="Amazon EC2\nKH-Reports-Server\nAmazon Linux 2023",fillcolor="#fff0dc",color="#d78a31"];
+ rep [label="Amazon S3\nkh-company-reports-2026\nreport.txt",fillcolor="#e6f5e9",color="#3d8a55"];
+ payroll [label="Amazon S3\nkh-company-payroll-2026\nsalaries.txt",fillcolor="#fde8e7",color="#b53a38"];
+ ec2 -> role [label="instance profile / STS"];
+ dg -> rep [label="List / Get / Put",color="#34834e"]; ag -> rep [label="List / Get",color="#34834e"]; role -> rep [label="List / Get",color="#34834e"];
+ deny -> payroll [label="Deny S3 access",color="#b53a38",style=dashed,arrowhead=tee];
+}
